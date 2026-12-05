@@ -16,6 +16,17 @@ textarea{min-height:90px} button{border:none;border-radius:10px;padding:12px 18p
 .op input{width:auto;margin-right:8px}
 #barraTiempo{background:#e2e8f0;height:10px;border-radius:99px;overflow:hidden} #barraTiempo div{height:10px;background:#15803d;width:0%}
 .mini{font-size:12px;color:#64748b}
+.docLayout{display:flex;gap:0;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden}
+.docSide{width:235px;background:#f8fafc;border-right:1px solid #e2e8f0;padding:14px;flex-shrink:0}
+.docSide h4{margin:0 0 10px;color:#0f3b66}
+.docMenuBtn{display:block;width:100%;text-align:left;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:11px 12px;margin-bottom:8px;font-size:14px;font-weight:600;cursor:pointer;color:#334155}
+.docMenuBtn.active{background:#0f3b66;color:#fff;border-color:#0f3b66}
+.docMenuBtn.salir{background:#fee2e2;color:#991b1b;border-color:#fecaca}
+.docMenuBtn.verEst{background:#dcfce7;color:#166534;border-color:#bbf7d0}
+.docMain{flex:1;padding:16px;min-width:0}
+.docPage{display:none} .docPage.active{display:block}
+@media(max-width:700px){ .docLayout{flex-direction:column} .docSide{width:100%} }
+
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .tabBtn{flex:1;padding:11px 8px;border-radius:10px;background:#e2e8f0;color:#334155;font-weight:700;font-size:14px}
 .tabBtn.active{background:#0f3b66;color:#fff}
@@ -69,57 +80,111 @@ code{background:#f1f5f9;padding:2px 6px;border-radius:6px;font-size:12px}
 
 <div class="card" id="vistaDocente" style="display:none">
   <h3 style="margin-top:0">🔒 Panel docente</h3>
-  <div id="loginDoc"><p class="mini">🔒 La clave <b>no se guarda</b>. Cada vez que entres como docente, la escribes de nuevo.</p><input type="password" id="clave" placeholder="Clave docente (no se guarda, escríbela cada vez)" autocomplete="new-password" autocapitalize="off" autocorrect="off"><button class="btn" onclick="entrarDocente()">Entrar</button></div>
+  <div id="loginDoc"><p class="mini">🔒 La clave <b>no se guarda</b>. Cada vez que entres como docente, la escribes de nuevo.</p><input type="password" id="clave" placeholder="Clave docente (no se guarda, escríbela cada vez)" autocomplete="new-password" autocapitalize="off" autocorrect="off"><button class="btn" onclick="entrarDocente()">Entrar</button><button class="btnGris" style="width:100%;margin-top:8px" onclick="salirDocente()">↩ Volver a vista de estudiante</button></div>
   <div id="panelDoc" style="display:none">
-    <div style="display:flex;gap:8px;margin-bottom:12px"><button class="btnGris" style="flex:1" onclick="salirDocente()">↩ Salir y ver como estudiante</button><button class="btnGris" style="flex:1;background:#dc2626" onclick="salirDocente()">🔒 Cerrar sesión docente</button></div>
-    <div class="tabs">
-      <button class="tabBtn active" id="tabBtn-crear" onclick="mostrarTabDocente('crear')">📚 Crear lectura</button>
-      <button class="tabBtn" id="tabBtn-verificar" onclick="mostrarTabDocente('verificar')">✅ Respuestas</button>
-      <button class="tabBtn" id="tabBtn-entradas" onclick="mostrarTabDocente('entradas')">🚪 Entradas</button>
-      <button class="tabBtn" id="tabBtn-resumen" onclick="mostrarTabDocente('resumen')">📊 Resumen</button>
+    <div class="docLayout">
+      <div class="docSide">
+        <h4>📚 Menú docente</h4>
+        <button class="docMenuBtn active" id="menuBtn-inicio" onclick="mostrarPaginaDocente('inicio')">🏠 Inicio docente</button>
+        <button class="docMenuBtn" id="menuBtn-crear" onclick="mostrarPaginaDocente('crear')">📚 Crear lectura</button>
+        <button class="docMenuBtn" id="menuBtn-lecturas" onclick="mostrarPaginaDocente('lecturas')">📖 Lecturas creadas</button>
+        <button class="docMenuBtn" id="menuBtn-secciones" onclick="mostrarPaginaDocente('secciones')">👥 Secciones</button>
+        <button class="docMenuBtn" id="menuBtn-todo" onclick="mostrarPaginaDocente('todo')">👁 Ver todo</button>
+        <button class="docMenuBtn" id="menuBtn-verificar" onclick="mostrarPaginaDocente('verificar')">✅ Verificar respuestas</button>
+        <button class="docMenuBtn" id="menuBtn-entradas" onclick="mostrarPaginaDocente('entradas')">🚪 Quién entró</button>
+        <button class="docMenuBtn" id="menuBtn-resumen" onclick="mostrarPaginaDocente('resumen')">📊 Resumen</button>
+        <hr>
+        <button class="docMenuBtn verEst" onclick="salirDocente()">👀 Ver como estudiante</button>
+        <button class="docMenuBtn salir" onclick="salirDocente()">🚪 Salir (pedirá la clave otra vez)</button>
+      </div>
+      <div class="docMain">
+        <div id="page-inicio" class="docPage active">
+          <h4 style="margin-top:0">🏠 Inicio docente</h4>
+          <p>¿Qué quieres hacer hoy?</p>
+          <button class="btn" onclick="mostrarPaginaDocente('crear')">📚 Crear una lectura nueva</button>
+          <button class="btn" style="margin-top:8px;background:#15803d" onclick="mostrarPaginaDocente('verificar')">✅ Ver quién ya entregó</button>
+          <button class="btn" style="margin-top:8px;background:#f59e0b" onclick="mostrarPaginaDocente('entradas')">🚪 Ver quién entró pero no terminó</button>
+          <button class="btn" style="margin-top:8px;background:#64748b" onclick="mostrarPaginaDocente('resumen')">📊 Ver resumen rápido</button>
+          <button class="btn" style="margin-top:8px;background:#7c3aed" onclick="mostrarPaginaDocente('secciones')">👥 Crear / ver secciones</button>
+          <button class="btn" style="margin-top:8px;background:#0e7490" onclick="mostrarPaginaDocente('todo')">👁 Ver todo junto</button>
+          <p class="mini">Todo queda en el Excel en Drive: <b>Actividades_Lectura</b>, <b>Entradas_Lectura</b> y <b>Respuestas_Lectura</b>.</p>
+        </div>
+        <div id="page-crear" class="docPage">
+          <h4 style="margin-top:0">📚 Crear lectura nueva</h4>
+          <p class="mini">Paso 1: escribe la clase y la sección. Paso 2: pega la lectura. Paso 3: pega las preguntas. Paso 4: Guardar.</p>
+          <label>Clase</label><input id="nClase" placeholder="Ej. Lectoescritura I">
+          <label>Sección (o Todas)</label><input id="nSeccion" placeholder="Ej. D4-TEGUCIGALPA o Todas">
+          <label>Título de la lectura</label><input id="nTitulo" placeholder="Ej. Unidad 2 - La comprensión lectora">
+          <label>📖 Paso 2: Pega aquí la lectura</label><textarea id="nTexto" style="min-height:160px" placeholder="Pega aquí el texto que deben leer..."></textarea>
+          <label>❓ Paso 3: Pega aquí las preguntas en este formato:</label>
+          <textarea id="nPreguntasTexto" style="min-height:170px" placeholder="P: ¿Qué es comprender un texto?&#10;A) Repetir las palabras&#10;B) Construir el significado con lo que ya sabes&#10;C) Leer rápido&#10;D) Subrayar todo&#10;Correcta: B&#10;&#10;P: Anotar mi duda mientras leo me ayuda a aprender.&#10;Correcta: Verdadero"></textarea>
+          <p class="mini">Formato: <code>P:</code> pregunta, luego <code>A) B) C) D)</code> y <code>Correcta: B</code>. Para Verdadero/Falso: <code>P:</code> afirmación y <code>Correcta: Verdadero</code> o <code>Correcta: Falso</code>. Separa cada pregunta con una línea en blanco.</p>
+          <button class="btn2" onclick="vistaPreviaPreguntas()">👀 Ver cuántas preguntas detecté</button>
+          <p class="mini" id="msgPreguntas"></p>
+          <button class="btn" onclick="crearActividad()">💾 Paso 4: Guardar lectura en el Excel</button>
+          <button class="btnVerde" onclick="crearEjemplo()">✨ Crear ejemplo listo: Unidad 2 - La comprensión lectora</button>
+        </div>
+        <div id="page-lecturas" class="docPage">
+          <h4 style="margin-top:0">📖 Lecturas creadas</h4>
+          <p class="mini">🗑 Al eliminar una lectura, ya no le aparece al estudiante. Las respuestas que ya dieron NO se borran.<br>Estas son las lecturas que ya están en el Excel y que los estudiantes pueden ver.</p>
+          <button class="btnGris" onclick="cargarPanel()">🔄 Recargar</button>
+          <div id="listaLecturas"></div>
+        </div>
+        
+        <div id="page-secciones" class="docPage">
+          <h4 style="margin-top:0">👥 Secciones</h4>
+          <p class="mini">Aquí crea las secciones <b>antes</b> de crear lecturas. Ejemplo: Clase: <b>Lectoescritura I</b> — Sección: <b>D4-TEGUCIGALPA</b>. Así al estudiante le aparecen en la lista, aunque todavía no haya lectura para esa sección.</p>
+          <label>Clase</label><input id="sClase" placeholder="Ej. Lectoescritura I">
+          <label>Nombre de la sección</label><input id="sSeccion" placeholder="Ej. D4-TEGUCIGALPA">
+          <button class="btn" onclick="crearSeccion()">➕ Crear sección</button>
+          <p class="mini" id="msgSeccion"></p>
+          <h4>Secciones creadas</h4><p class="mini">🗑 Al eliminar una sección, esa sección ya no le aparece al estudiante. Las lecturas y respuestas NO se borran.</p>
+          <button class="btnGris" onclick="cargarSecciones()">🔄 Recargar secciones</button>
+          <div id="listaSecciones"></div>
+        </div>
+        <div id="page-todo" class="docPage">
+          <h4 style="margin-top:0">👁 Ver todo</h4>
+          <p class="mini">Todo junto en una sola vista: secciones, lecturas, quién entró y quién entregó. Si quiere detalle, vaya a cada página del menú.</p>
+          <button class="btnGris" onclick="cargarPanel()">🔄 Recargar todo</button>
+          <div id="vistaTodo"></div>
+        </div>
+        <div id="page-verificar" class="docPage">
+          <h4 style="margin-top:0">✅ Verificar respuestas</h4>
+          <p class="mini">Aquí ves lo que cada estudiante entregó: su idea, su duda, su conexión, su tiempo y su nota.</p>
+          <label>Filtrar por lectura</label><select id="filtroAct" onchange="cargarPanel()"><option value="">Todas las lecturas</option></select>
+          <button class="btnGris" onclick="cargarPanel()">🔄 Recargar</button>
+          <div id="listaRespuestas"></div>
+        </div>
+        <div id="page-entradas" class="docPage">
+          <h4 style="margin-top:0">🚪 Quién entró</h4>
+          <p class="mini">Aquí ves quién entró aunque <b>no haya terminado</b>. Si entró pero no entregó, es el primero que debes buscar en clase.</p>
+          <label>Filtrar por lectura</label><select id="filtroAct2" onchange="cargarPanel()"><option value="">Todas las lecturas</option></select>
+          <button class="btnGris" onclick="cargarPanel()">🔄 Recargar</button>
+          <div id="listaEntradas"></div>
+        </div>
+        <div id="page-resumen" class="docPage">
+          <h4 style="margin-top:0">📊 Resumen rápido</h4>
+          <div id="kpis"></div>
+          <p class="mini">Entraron = abrieron la lectura. Entregaron = enviaron idea + duda + preguntas. Si alguien entró pero no entregó, búsquelo en la página 🚪 Quién entró.</p>
+        </div>
+      </div>
     </div>
-    <div id="tab-crear" class="tabPanel active">
-    <h4>📚 Crear lectura nueva</h4>
-    <label>Clase</label><input id="nClase" placeholder="Ej. Lectoescritura I">
-    <label>Sección (o Todas)</label><input id="nSeccion" placeholder="Ej. D4-TEGUCIGALPA o Todas">
-    <label>Título de la lectura</label><input id="nTitulo" placeholder="Ej. Unidad 2 - La comprensión lectora">
-    <label>📖 Pega aquí la lectura (texto del libro / resumen / fragmento)</label><textarea id="nTexto" style="min-height:160px" placeholder="Pega aquí el texto que deben leer..."></textarea>
-    <label>❓ Pega aquí las preguntas en este formato:</label>
-    <textarea id="nPreguntasTexto" style="min-height:170px" placeholder="P: ¿Qué es comprender un texto?&#10;A) Repetir las palabras&#10;B) Construir el significado con lo que ya sabes&#10;C) Leer rápido&#10;D) Subrayar todo&#10;Correcta: B&#10;&#10;P: Anotar mi duda mientras leo me ayuda a aprender.&#10;Correcta: Verdadero"></textarea>
-    <p class="mini">Formato: <code>P:</code> pregunta, luego <code>A) B) C) D)</code> y <code>Correcta: B</code>. Para Verdadero/Falso: <code>P:</code> afirmación y <code>Correcta: Verdadero</code> o <code>Correcta: Falso</code>. Separa cada pregunta con una línea en blanco.</p>
-    <button class="btn2" onclick="vistaPreviaPreguntas()">👀 Ver cuántas preguntas detecté</button>
-    <p class="mini" id="msgPreguntas"></p>
-    <button class="btn" onclick="crearActividad()">💾 Guardar lectura en el Excel</button>
-    <button class="btnVerde" onclick="crearEjemplo()">✨ Crear ejemplo listo: Unidad 2 - La comprensión lectora</button>
-    </div>
-    <div id="tab-verificar" class="tabPanel">
-    <h4>✅ Respuestas entregadas</h4>
-    <label>Filtrar por lectura</label><select id="filtroAct" onchange="cargarPanel()"><option value="">Todas las lecturas</option></select>
-    <button class="btnGris" onclick="cargarPanel()">🔄 Recargar</button>
-    <div id="listaRespuestas"></div>
-    </div>
-    <div id="tab-entradas" class="tabPanel">
-    <h4>🚪 Entradas (aunque no hayan terminado)</h4>
-    <label>Filtrar por lectura</label><select id="filtroAct2" onchange="cargarPanel()"><option value="">Todas las lecturas</option></select>
-    <button class="btnGris" onclick="cargarPanel()">🔄 Recargar</button>
-    <div id="listaEntradas"></div>
-    </div>
-    <div id="tab-resumen" class="tabPanel">
-    <h4>📊 Resumen rápido</h4>
-    <div id="kpis"></div>
-    <p class="mini">Entraron = abrieron la lectura. Entregaron = enviaron idea + duda + preguntas. Si alguien entró pero no entregó, búsquelo en la pestaña 🚪 Entradas.</p>
-    </div>
-    <p class="mini">Todo queda también en el Excel en Drive, hojas <b>Actividades_Lectura</b>, <b>Entradas_Lectura</b> y <b>Respuestas_Lectura</b>.</p>
-
   </div>
 </div>
 </main>
 <script>
-var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKiv_mBaU3V2VRyqsMdXSC3EoRZ0XLOuZpVbsvU5H0hTgVO5GY-lu34DxRQRIfSvSLeQ/exec";
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycby4MUBKvfcIDS9FjLK81-IJuAVHrDVeb2ixssOsOPNY6yBJeBLwA1L6yEpyac0dmQDCgQ/exec";
 var actividades = [], actActual = null, tiempo = 0, timer = null, respuestasSel = {}, parrafosDuda = {};
 function api(action, extra){ return fetch(SCRIPT_URL, {method:'POST', body: JSON.stringify(Object.assign({action:action}, extra||{}))}).then(function(r){ return r.json(); }); }
-function cargar(){ api('getActividades').then(function(acts){ actividades = acts||[]; var clases=[...new Set(actividades.map(function(a){return a.clase||'Sin clase';}))]; var s=document.getElementById('selClase'); s.innerHTML = clases.length? '<option value="">-- Elige la clase --</option>' : '<option value="">Todavía no hay lecturas. El docente debe crear una.</option>'; clases.forEach(function(c){ s.innerHTML+='<option value="'+c+'">'+c+'</option>'; }); var f=document.getElementById('filtroAct'); var f2b=document.getElementById('filtroAct2'); if(f2b){ var act2=f2b.value; f2b.innerHTML='<option value="">Todas las lecturas</option>'; actividades.forEach(function(a){ f2b.innerHTML+='<option value="'+a.id+'">'+a.clase+' · '+a.titulo+'</option>'; }); f2b.value=act2; } if(f) { var act=f.value; f.innerHTML='<option value="">Todas las lecturas</option>'; actividades.forEach(function(a){ f.innerHTML+='<option value="'+a.id+'">'+a.clase+' · '+a.titulo+'</option>'; }); f.value=act; } }).catch(function(){ document.getElementById('msgEntrada').textContent='⚠ No se pudo conectar. Revisa la URL del Apps Script en GitHub.'; }); }
-function filtrarSecciones(){ var clase=document.getElementById('selClase').value; var secs=[...new Set(actividades.filter(function(a){return a.clase===clase;}).map(function(a){return a.seccion||'Todas';}))]; var s=document.getElementById('selSeccion'); s.innerHTML='<option value="">-- Elige la sección --</option>'; secs.forEach(function(x){ s.innerHTML+='<option value="'+x+'">'+x+'</option>'; }); filtrarActividades(); }
+var seccionesCreadas=[];
+   function cargarSecciones(){ api('getSecciones').then(function(secs){ seccionesCreadas=secs||[]; var div=document.getElementById('listaSecciones'); if(div){ div.innerHTML = seccionesCreadas.map(function(s){ return '<div class="resp"><b>'+s.seccion+'</b> — Clase: '+s.clase+' <button class="btnGris" style="float:right;background:#dc2626;padding:6px 10px;font-size:12px" onclick="eliminarSeccion(\''+s.id+'\',\''+s.seccion+'\')">🗑 Eliminar</button><div style="clear:both"></div></div>'; }).join('') || '<p class="mini">Todavía no hay secciones. Cree la primera arriba.</p>'; } poblarClasesSeccionesEstudiante(); }).catch(function(){}); }
+   function eliminarSeccion(id, nombre){ if(!confirm('¿Eliminar la sección "'+nombre+'"? Ya no le aparecerá a los estudiantes. Las lecturas que usaban esa sección NO se borran.')) return; api('eliminarSeccion',{id:id}).then(function(){ cargarSecciones(); cargar(); }); }
+   function eliminarActividad(id, titulo){ if(!confirm('¿Eliminar la lectura "'+titulo+'"? Ya no le aparecerá a los estudiantes. Las respuestas que ya dieron NO se borran.')) return; api('eliminarActividad',{id:id}).then(function(){ alert('✅ Lectura eliminada.'); cargar(); cargarPanel(); }); }
+   function eliminarRespuesta(idActividad, estudiante){ if(!confirm('¿Borrar la entrega de '+estudiante+'? Esto borra su respuesta para que pueda volver a hacerla.')) return; api('eliminarRespuesta',{idActividad:idActividad, estudiante:estudiante}).then(function(){ cargarPanel(); }); }
+   function crearSeccion(){ var c=document.getElementById('sClase').value.trim(), s=document.getElementById('sSeccion').value.trim(); if(!c||!s){ alert('Escribe la clase y el nombre de la sección.'); return; } api('crearSeccion',{clase:c, seccion:s}).then(function(){ document.getElementById('msgSeccion').textContent='✅ Sección creada: '+c+' — '+s; document.getElementById('sSeccion').value=''; cargarSecciones(); cargar(); }); }
+   function poblarClasesSeccionesEstudiante(){ var selC=document.getElementById('selClase'); var selS=document.getElementById('selSeccion'); if(!selC||!selS) return; var clases=[...new Set(seccionesCreadas.map(function(x){return x.clase;}).concat(actividades.map(function(a){return a.clase||'Sin clase';})))].filter(Boolean); var actualC=selC.value; selC.innerHTML = clases.length? '<option value="">-- Elige la clase --</option>' : '<option value="">Todavía no hay clases. El docente debe crear una sección.</option>'; clases.forEach(function(c){ selC.innerHTML+='<option value="'+c+'">'+c+'</option>'; }); if(actualC) selC.value=actualC; }
+   function cargar(){ api('getSecciones').then(function(secs){ seccionesCreadas=secs||[]; poblarClasesSeccionesEstudiante(); }).catch(function(){}); api('getActividades').then(function(acts){ actividades = acts||[]; var clases=[...new Set(actividades.map(function(a){return a.clase||'Sin clase';}))]; var s=document.getElementById('selClase'); s.innerHTML = clases.length? '<option value="">-- Elige la clase --</option>' : '<option value="">Todavía no hay lecturas. El docente debe crear una.</option>'; clases.forEach(function(c){ s.innerHTML+='<option value="'+c+'">'+c+'</option>'; }); var f=document.getElementById('filtroAct'); var f2b=document.getElementById('filtroAct2'); if(f2b){ var act2=f2b.value; f2b.innerHTML='<option value="">Todas las lecturas</option>'; actividades.forEach(function(a){ f2b.innerHTML+='<option value="'+a.id+'">'+a.clase+' · '+a.titulo+'</option>'; }); f2b.value=act2; } if(f) { var act=f.value; f.innerHTML='<option value="">Todas las lecturas</option>'; actividades.forEach(function(a){ f.innerHTML+='<option value="'+a.id+'">'+a.clase+' · '+a.titulo+'</option>'; }); f.value=act; } }).catch(function(){ document.getElementById('msgEntrada').textContent='⚠ No se pudo conectar. Revisa la URL del Apps Script en GitHub.'; }); }
+function filtrarSecciones(){ var clase=document.getElementById('selClase').value; var secs=[...new Set(seccionesCreadas.filter(function(x){return x.clase===clase;}).map(function(x){return x.seccion;}).concat(actividades.filter(function(a){return a.clase===clase;}).map(function(a){return a.seccion||'Todas';})))].filter(Boolean); var s=document.getElementById('selSeccion'); s.innerHTML='<option value="">-- Elige la sección --</option>'; secs.forEach(function(x){ s.innerHTML+='<option value="'+x+'">'+x+'</option>'; }); filtrarActividades(); }
 function filtrarActividades(){ var clase=document.getElementById('selClase').value, sec=document.getElementById('selSeccion').value; var acts=actividades.filter(function(a){return a.clase===clase && (a.seccion===sec || a.seccion==='Todas');}); var s=document.getElementById('selActividad'); s.innerHTML = acts.length? '<option value="">-- Elige la lectura --</option>' : '<option value="">No hay lecturas para esa sección.</option>'; acts.forEach(function(a){ s.innerHTML+='<option value="'+a.id+'">'+a.titulo+'</option>'; }); }
 function datosEst(){ return {seccion:document.getElementById('selSeccion').value, estudiante:document.getElementById('estudiante').value.trim()}; }
 var fragmentosAsignados=[], idxFrag=0, respuestasSel={}, parrafosDuda={};
@@ -213,8 +278,9 @@ function enviar(){
   }).catch(function(){ document.getElementById('msgEnvio').textContent='❌ No se pudo enviar. Intenta de nuevo.'; });
 }
 function abrirDocente(){ document.getElementById('vistaEntrada').style.display='none'; document.getElementById('vistaDocente').style.display='block'; }
-function entrarDocente(){ var c=document.getElementById('clave').value; api('checkPassword',{clave:c}).then(function(r){ document.getElementById('clave').value=''; if(r.ok){ document.getElementById('loginDoc').style.display='none'; document.getElementById('panelDoc').style.display='block'; mostrarTabDocente('crear'); cargarPanel(); } else alert('Clave incorrecta'); }); }
-   function mostrarTabDocente(tab){ ['crear','verificar','entradas','resumen'].forEach(function(t){ var p=document.getElementById('tab-'+t); if(p) p.classList.toggle('active', t===tab); var b=document.getElementById('tabBtn-'+t); if(b) b.classList.toggle('active', t===tab); }); }
+function entrarDocente(){ var c=document.getElementById('clave').value; api('checkPassword',{clave:c}).then(function(r){ document.getElementById('clave').value=''; if(r.ok){ document.getElementById('loginDoc').style.display='none'; document.getElementById('panelDoc').style.display='block'; mostrarPaginaDocente('inicio'); cargarSecciones(); cargarPanel(); } else alert('Clave incorrecta'); }); }
+   function mostrarPaginaDocente(pag){ ['inicio','crear','lecturas','secciones','todo','verificar','entradas','resumen'].forEach(function(t){ var p=document.getElementById('page-'+t); if(p) p.classList.toggle('active', t===pag); var b=document.getElementById('menuBtn-'+t); if(b) b.classList.toggle('active', t===pag); }); if(pag==='lecturas' || pag==='verificar' || pag==='entradas' || pag==='resumen' || pag==='todo') cargarPanel(); if(pag==='secciones') cargarSecciones(); window.scrollTo({top:0, behavior:'smooth'}); }
+   function mostrarTabDocente(tab){ mostrarPaginaDocente(tab==='crear'?'crear':tab==='verificar'?'verificar':tab==='entradas'?'entradas':'resumen'); }
    function salirDocente(){ document.getElementById('clave').value=''; document.getElementById('loginDoc').style.display='block'; document.getElementById('panelDoc').style.display='none'; document.getElementById('vistaDocente').style.display='none'; document.getElementById('vistaEntrada').style.display='block'; document.getElementById('vistaLectura').style.display='none'; document.getElementById('vistaPreguntas').style.display='none'; document.getElementById('vistaResultado').style.display='none'; cargar(); }
 // --- Pegar preguntas en bloque ---
 function parsearPreguntas(texto){
@@ -241,16 +307,18 @@ function crearActividad(){
 function crearEjemplo(){ api('crearEjemplo',{}).then(function(){ alert('✅ Ejemplo creado: Unidad 2 - La comprensión lectora.'); cargar(); }); }
 function fmtFecha(f){ try{ return new Date(f).toLocaleString('es-HN'); }catch(e){ return f; } }
 function cargarPanel(){
-  var f1=document.getElementById('filtroAct'); var f2=document.getElementById('filtroAct2'); if(f1 && f2 && document.activeElement!==f2){ f2.value=f1.value; } if(f2 && document.activeElement===f2 && f1){ f1.value=f2.value; } var filtro=(f1?f1.value:'');
+  var f1=document.getElementById('filtroAct'); var f2=document.getElementById('filtroAct2'); if(f1 && f2 && document.activeElement!==f2){ f2.value=f1.value; } if(f2 && document.activeElement===f2 && f1){ f1.value=f2.value; } var filtro=(f1?f1.value:''); window._filtroAct=filtro;
   Promise.all([api('getRespuestas',{idActividad:filtro}), api('getEntradas',{idActividad:filtro})]).then(function(res){
     var rs=res[0]||[], ents=res[1]||[];
     var entraron = [...new Set(ents.map(function(e){return e.estudiante;}).filter(Boolean))];
     var entregaron = [...new Set(rs.map(function(r){return r.estudiante;}).filter(Boolean))];
     var promTiempo = rs.length? Math.round(rs.reduce(function(s,r){return s+Number(r.tiempo||0);},0)/rs.length) : 0;
     var promNota = rs.length? Math.round(rs.reduce(function(s,r){return s+Number(r.nota||0);},0)/rs.length*10)/10 : 0;
+    var divL=document.getElementById('listaLecturas'); if(divL){ divL.innerHTML = actividades.map(function(a){ return '<div class="resp"><b>'+a.titulo+'</b><br>'+a.clase+' · Sección: '+a.seccion+' · '+(a.preguntas||[]).length+' preguntas <button class="btnGris" style="float:right;background:#dc2626;padding:6px 10px;font-size:12px" onclick="eliminarActividad(\''+a.id+'\',\''+a.titulo.replace(/'/g,'')+'\')">🗑 Eliminar lectura</button><div style="clear:both"></div></div>'; }).join('') || '<p class="mini">Todavía no hay lecturas. Ve a 📚 Crear lectura.</p>'; }
     document.getElementById('kpis').innerHTML = '<span class="kpi">🚪 Entraron: '+entraron.length+'</span><span class="kpi">✅ Entregaron: '+entregaron.length+'</span><span class="kpi">⏱ Tiempo promedio: '+promTiempo+' s</span><span class="kpi">📊 Nota promedio: '+promNota+' / 10</span>';
+    var divT=document.getElementById('vistaTodo'); if(divT){ divT.innerHTML = '<h4>👥 Secciones ('+seccionesCreadas.length+')</h4>' + seccionesCreadas.map(function(s){return '<div class="mini">• '+s.clase+' — <b>'+s.seccion+'</b></div>';}).join('') + '<h4>📖 Lecturas ('+actividades.length+')</h4>' + actividades.map(function(a){return '<div class="mini">• '+a.clase+' · '+a.titulo+' — Sección: '+a.seccion+' · '+(a.preguntas||[]).length+' preguntas</div>';}).join('') + '<h4>🚪 Entradas ('+ents.length+')</h4>' + ents.map(function(e){return '<div class="mini">• '+fmtFecha(e.fecha)+' — <b>'+e.estudiante+'</b> — '+e.titulo+' — '+e.evento+' ('+e.tiempo+' s)</div>';}).join('') + '<h4>✅ Entregas ('+rs.length+')</h4>' + rs.map(function(r){return '<div class="mini">• <b>'+r.estudiante+'</b> — '+r.titulo+' — Nota: '+r.nota+' / 10 — ⏱ '+r.tiempo+' s</div>';}).join(''); }
     var divE=document.getElementById('listaEntradas'); divE.innerHTML = '<table><tr><th>Fecha y hora</th><th>Estudiante</th><th>Clase · Sección</th><th>Qué hizo</th><th>Tiempo</th></tr>' + ents.map(function(e){ return '<tr><td>'+fmtFecha(e.fecha)+'</td><td><b>'+e.estudiante+'</b></td><td>'+e.clase+' · '+e.seccion+'</td><td>'+e.evento+'</td><td>'+e.tiempo+' s</td></tr>'; }).join('') + '</table>';
-    var divR=document.getElementById('listaRespuestas'); divR.innerHTML = rs.map(function(r){ return '<div class="resp"><b>'+r.estudiante+'</b> — '+r.clase+' · '+r.seccion+' · '+fmtFecha(r.fecha)+'<br>⏱ '+r.tiempo+' s · ✅ '+r.aciertos+'/'+r.total+' · Nota: <b>'+r.nota+' / 10</b><br>🧠 Idea: '+r.idea+'<br>❓ Duda: '+r.duda+'<br>🔗 Conexión: '+r.conexion+'<br>🟡 Párrafos con duda: '+(r.parrafos||'—')+'</div>'; }).join('') || '<p class="mini">Todavía nadie ha entregado esta lectura.</p>';
+    var divR=document.getElementById('listaRespuestas'); divR.innerHTML = rs.map(function(r){ return '<div class="resp"><button class="btnGris" style="float:right;background:#dc2626;padding:6px 10px;font-size:12px" onclick="eliminarRespuesta(\'' + r.idActividad + '\',\'' + String(r.estudiante).replace(/'/g,'') + '\')">🗑 Borrar entrega</button><b>'+r.estudiante+'</b> — '+r.clase+' · '+r.seccion+' · '+fmtFecha(r.fecha)+'<br>⏱ '+r.tiempo+' s · ✅ '+r.aciertos+'/'+r.total+' · Nota: <b>'+r.nota+' / 10</b><br>🧠 Idea: '+r.idea+'<br>❓ Duda: '+r.duda+'<br>🔗 Conexión: '+r.conexion+'<br>🟡 Párrafos con duda: '+(r.parrafos||'—')+'</div>'; }).join('') || '<p class="mini">Todavía nadie ha entregado esta lectura.</p>';
   });
 }
 cargar();
