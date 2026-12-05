@@ -62,6 +62,10 @@ input,select,textarea{border-radius:12px;padding:12px;font-size:16px}
 .mensajeAnimo{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:12px;font-size:15px;margin:10px 0;color:#166534}
 @media(max-width:600px){ header h1{font-size:22px} .parrafo{font-size:19px} }
 
+
+/* Anti-copia: el texto de lectura y las preguntas no se pueden seleccionar ni copiar */
+#lectura, #preguntas, .parrafo{ -webkit-user-select:none; user-select:none; }
+#lectura img{ pointer-events:none; }
 </style></head>
 <body>
 <header><h1>📖 Lectura antes de clase</h1><p>Lee un trozo, responde lo de ese trozo y cierra con tu idea. Paso a paso, sin perderte.</p><p>Lee, analiza y comprende el tema ANTES de la clase. Todo queda registrado en el Excel del docente.</p></header>
@@ -95,12 +99,12 @@ input,select,textarea{border-radius:12px;padding:12px;font-size:16px}
   <button class="btn" id="btnPreguntas" disabled onclick="mostrarPreguntasFrag()">📝 Ya leí este fragmento, responder lo de este trozo</button>
 </div>
 
-<div class="card" id="vistaPreguntas" style="display:none">
+<button class="btnGris" style="margin:10px 0" onclick="salirEstudiante()">🚪 Salir de esta lectura (sin entregar)</button></div><div class="card" id="vistaPreguntas" style="display:none">
   <h3 style="margin-top:0">2. Demuestra que comprendiste este trozo</h3>
   <p class="mini" id="tituloFragPreg" style="font-weight:700;color:#0f3b66"></p>
   <p class="mini">Solo responde lo de <b>este</b> fragmento, no lo de toda la unidad.</p>
   <div id="preguntas"></div>
-  <button class="btn" id="btnSiguienteFrag" onclick="siguienteFragmento()">➡ Siguiente fragmento</button>
+  <button class="btnGris" onclick="salirEstudiante()">🚪 Salir de esta lectura (sin entregar)</button><button class="btn" id="btnSiguienteFrag" onclick="siguienteFragmento()">➡ Siguiente fragmento</button>
   <div id="cierreFinal" style="display:none">
     <hr>
     <h3 style="margin-top:0">3. Cierre: tu idea, tu duda, tu conexión</h3>
@@ -169,7 +173,7 @@ input,select,textarea{border-radius:12px;padding:12px;font-size:16px}
         </div>
         <div id="page-lecturas" class="docPage">
           <h4 style="margin-top:0">📖 Lecturas creadas</h4>
-          <p class="mini">🗑 Al eliminar una lectura, ya no le aparece al estudiante. Las respuestas que ya dieron NO se borran.<br>Estas son las lecturas que ya están en el Excel y que los estudiantes pueden ver.</p>
+          <p class="mini">🙈 Al ocultar una lectura, ya no le aparece al estudiante, pero SIGUE en el Excel y la puede restaurar aquí mismo con ♻ Restaurar. Las respuestas que ya dieron NO se borran.<br>Estas son las lecturas que ya están en el Excel y que los estudiantes pueden ver.</p>
           <button class="btnGris" onclick="cargarPanel()">🔄 Recargar</button>
           <div id="listaLecturas"></div>
         </div>
@@ -216,13 +220,14 @@ input,select,textarea{border-radius:12px;padding:12px;font-size:16px}
 </div>
 </main>
 <script>
-var SCRIPT_URL = "https://script.google.com/macros/s/AKfycby8vbRYZ2SKL30zwPSG8Rc1iwZLlJi40j2U2GTomS313VdR6TjcDVSIwJrlds5UXVEkGA/exec";
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwPqWMTyyKd27ze0bfWsSP0MFSQrMXqnscUxX8iDeIPd0rGe_UOI-oGtG28So3EJDS-fw/exec";
 var actividades = [], actActual = null, tiempo = 0, timer = null, respuestasSel = {}, parrafosDuda = {};
 function api(action, extra){ return fetch(SCRIPT_URL, {method:'POST', body: JSON.stringify(Object.assign({action:action}, extra||{}))}).then(function(r){ return r.json(); }); }
 var seccionesCreadas=[];
    function cargarSecciones(){ api('getSecciones').then(function(secs){ seccionesCreadas=secs||[]; var div=document.getElementById('listaSecciones'); if(div){ div.innerHTML = seccionesCreadas.map(function(s){ return '<div class="resp"><b>'+s.seccion+'</b> — Clase: '+s.clase+' <button class="btnGris" style="float:right;background:#dc2626;padding:6px 10px;font-size:12px" onclick="eliminarSeccion(\''+s.id+'\',\''+s.seccion+'\')">🗑 Eliminar</button><div style="clear:both"></div></div>'; }).join('') || '<p class="mini">Todavía no hay secciones. Cree la primera arriba.</p>'; } poblarClasesSeccionesEstudiante(); }).catch(function(){}); }
    function eliminarSeccion(id, nombre){ if(!confirm('¿Eliminar la sección "'+nombre+'"? Ya no le aparecerá a los estudiantes. Las lecturas que usaban esa sección NO se borran.')) return; api('eliminarSeccion',{id:id}).then(function(){ cargarSecciones(); cargar(); }); }
-   function eliminarActividad(id, titulo){ if(!confirm('¿Eliminar la lectura "'+titulo+'"? Ya no le aparecerá a los estudiantes. Las respuestas que ya dieron NO se borran.')) return; api('eliminarActividad',{id:id}).then(function(){ alert('✅ Lectura eliminada.'); cargar(); cargarPanel(); }); }
+   function eliminarActividad(id, titulo){ if(!confirm('¿Ocultar la lectura "'+titulo+'" de la vista de los estudiantes? La lectura NO se borra del Excel: queda guardada como OCULTA y la puede restaurar cuando quiera. Las respuestas que ya dieron NO se borran.')) return; api('eliminarActividad',{id:id}).then(function(){ alert('✅ Lectura ocultada. Sigue en el Excel y la puede restaurar en 📖 Lecturas creadas.'); cargar(); cargarPanel(); }); }
+   function restaurarActividad(id, titulo){ api('restaurarActividad',{id:id}).then(function(){ alert('✅ Lectura restaurada: "'+titulo+'" ya vuelve a aparecerles a los estudiantes.'); cargar(); cargarPanel(); }); }
    function eliminarRespuesta(idActividad, estudiante){ if(!confirm('¿Borrar la entrega de '+estudiante+'? Esto borra su respuesta para que pueda volver a hacerla.')) return; api('eliminarRespuesta',{idActividad:idActividad, estudiante:estudiante}).then(function(){ cargarPanel(); }); }
    function sincronizarExcel(){ var m=document.getElementById('msgSinc'); if(m) m.textContent='⏳ Sincronizando con el Excel...'; var me=document.getElementById('msgSincEst'); if(me) me.textContent='⏳ Recargando lecturas...'; cargar(); cargarSecciones(); cargarPanel(); setTimeout(function(){ var ahora=new Date().toLocaleString('es-HN'); if(m) m.textContent='✅ Última sincronización: '+ahora+' — Secciones, lecturas, entradas y entregas actualizadas desde el Excel.'; if(me) me.textContent='✅ Lecturas recargadas: '+ahora; }, 800); }
    function eliminarTodo(){ var paso1=confirm('⚠ ¿Eliminar TODO? Esto borra: todas las secciones, todas las lecturas, todas las entradas y todas las entregas. El Excel queda limpio para poner otras cosas. Esta acción NO se puede deshacer.'); if(!paso1) return; var escribe=prompt('Para confirmar, escriba la palabra ELIMINAR en mayúsculas:'); if(escribe!=='ELIMINAR'){ alert('No se eliminó nada. Debe escribir ELIMINAR para confirmar.'); return; } api('eliminarTodo',{}).then(function(){ alert('✅ Todo eliminado. El Excel quedó limpio. Ya puede crear secciones y lecturas nuevas.'); sincronizarExcel(); }); }
@@ -233,11 +238,16 @@ var seccionesCreadas=[];
    function guardarNombreEst(){ var v=document.getElementById('estudiante').value.trim(); if(v) try{ localStorage.setItem('lectura_nombre', v); }catch(e){} }
    function restaurarNombreEst(){ try{ var v=localStorage.getItem('lectura_nombre'); if(v) document.getElementById('estudiante').value=v; }catch(e){} }
    document.addEventListener('DOMContentLoaded', restaurarNombreEst);
-   function crearSeccion(){ var c=document.getElementById('sClase').value.trim(), s=document.getElementById('sSeccion').value.trim(); if(!c||!s){ alert('Escribe la clase y el nombre de la sección.'); return; } api('crearSeccion',{clase:c, seccion:s}).then(function(){ document.getElementById('msgSeccion').textContent='✅ Sección creada: '+c+' — '+s; document.getElementById('sSeccion').value=''; cargarSecciones(); cargar(); }); }
+   // Anti-copia: no copiar el texto ni las preguntas para llevarlas a una IA
+  document.addEventListener('copy', function(e){ var t=e.target; if(t.closest && (t.closest('#lectura')||t.closest('#preguntas'))){ e.preventDefault(); alert('Esta lectura no se puede copiar. Léela aquí y responde con tus palabras.'); } });
+  document.addEventListener('cut', function(e){ var t=e.target; if(t.closest && (t.closest('#lectura')||t.closest('#preguntas'))){ e.preventDefault(); } });
+  document.addEventListener('contextmenu', function(e){ var t=e.target; if(t.closest && (t.closest('#lectura')||t.closest('#preguntas'))){ e.preventDefault(); } });
+  document.addEventListener('keydown', function(e){ if((e.ctrlKey||e.metaKey) && ['c','x','u','s','p'].indexOf(e.key.toLowerCase())>=0){ var a=document.activeElement; if(a && a.closest && (a.closest('#lectura')||a.closest('#preguntas'))){ e.preventDefault(); } } });
+  function crearSeccion(){ var c=document.getElementById('sClase').value.trim(), s=document.getElementById('sSeccion').value.trim(); if(!c||!s){ alert('Escribe la clase y el nombre de la sección.'); return; } api('crearSeccion',{clase:c, seccion:s}).then(function(){ document.getElementById('msgSeccion').textContent='✅ Sección creada: '+c+' — '+s; document.getElementById('sSeccion').value=''; cargarSecciones(); cargar(); }); }
    function poblarClasesSeccionesEstudiante(){ var selC=document.getElementById('selClase'); var selS=document.getElementById('selSeccion'); if(!selC||!selS) return; var clases=[...new Set(seccionesCreadas.map(function(x){return x.clase;}).concat(actividades.map(function(a){return a.clase||'Sin clase';})))].filter(Boolean); var actualC=selC.value; selC.innerHTML = clases.length? '<option value="">-- Elige la clase --</option>' : '<option value="">Todavía no hay clases. El docente debe crear una sección.</option>'; clases.forEach(function(c){ selC.innerHTML+='<option value="'+c+'">'+c+'</option>'; }); if(actualC) selC.value=actualC; }
    function cargar(){ api('getSecciones').then(function(secs){ seccionesCreadas=secs||[]; poblarClasesSeccionesEstudiante(); }).catch(function(){}); api('getActividades').then(function(acts){ actividades = acts||[]; var clases=[...new Set(actividades.map(function(a){return a.clase||'Sin clase';}))]; var s=document.getElementById('selClase'); s.innerHTML = clases.length? '<option value="">-- Elige la clase --</option>' : '<option value="">Todavía no hay lecturas. El docente debe crear una.</option>'; clases.forEach(function(c){ s.innerHTML+='<option value="'+c+'">'+c+'</option>'; }); var f=document.getElementById('filtroAct'); var f2b=document.getElementById('filtroAct2'); if(f2b){ var act2=f2b.value; f2b.innerHTML='<option value="">Todas las lecturas</option>'; actividades.forEach(function(a){ f2b.innerHTML+='<option value="'+a.id+'">'+a.clase+' · '+a.titulo+'</option>'; }); f2b.value=act2; } if(f) { var act=f.value; f.innerHTML='<option value="">Todas las lecturas</option>'; actividades.forEach(function(a){ f.innerHTML+='<option value="'+a.id+'">'+a.clase+' · '+a.titulo+'</option>'; }); f.value=act; } }).catch(function(){ document.getElementById('msgEntrada').textContent='⚠ No se pudo conectar. Revisa la URL del Apps Script en GitHub.'; }); }
 function filtrarSecciones(){ var clase=document.getElementById('selClase').value; var secs=[...new Set(seccionesCreadas.filter(function(x){return x.clase===clase;}).map(function(x){return x.seccion;}).concat(actividades.filter(function(a){return a.clase===clase;}).map(function(a){return a.seccion||'Todas';})))].filter(Boolean); var s=document.getElementById('selSeccion'); s.innerHTML='<option value="">-- Elige la sección --</option>'; secs.forEach(function(x){ s.innerHTML+='<option value="'+x+'">'+x+'</option>'; }); filtrarActividades(); }
-function filtrarActividades(){ var clase=document.getElementById('selClase').value, sec=document.getElementById('selSeccion').value; var acts=actividades.filter(function(a){return a.clase===clase && (a.seccion===sec || a.seccion==='Todas');}); var s=document.getElementById('selActividad'); s.innerHTML = acts.length? '<option value="">-- Elige la lectura --</option>' : '<option value="">No hay lecturas para esa sección.</option>'; acts.forEach(function(a){ s.innerHTML+='<option value="'+a.id+'">'+a.titulo+'</option>'; }); }
+function filtrarActividades(){ var clase=document.getElementById('selClase').value, sec=document.getElementById('selSeccion').value; var acts=actividades.filter(function(a){return a.clase===clase && (a.seccion===sec || a.seccion==='Todas') && String(a.activa||'SI').toUpperCase()!=='NO';}); var s=document.getElementById('selActividad'); s.innerHTML = acts.length? '<option value="">-- Elige la lectura --</option>' : '<option value="">No hay lecturas para esa sección.</option>'; acts.forEach(function(a){ s.innerHTML+='<option value="'+a.id+'">'+a.titulo+'</option>'; }); }
 function datosEst(){ return {seccion:document.getElementById('selSeccion').value, estudiante:document.getElementById('estudiante').value.trim()}; }
 var fragmentosAsignados=[], idxFrag=0, respuestasSel={}, parrafosDuda={};
 function bloquesDe(texto){
@@ -256,12 +266,19 @@ function temaDePregunta(p){
   if(/vygotsky|vygotski|zdp|andamiaje|formato|interaccion/.test(t)) return '2.4';
   return 'GENERAL';
 }
+var _usadas=[], _colaPreg=[], _idxPreg=0;
 function preguntasDeBloque(bloque){
+  // NUEVO: nunca repetir una pregunta ya mostrada en esta lectura.
+  // Se toma al azar un máximo de 2 preguntas NUEVAS por fragmento del banco completo.
   var key = /^2\.1/.test(bloque.titulo)?'2.1':/^2\.2/.test(bloque.titulo)?'2.2':/^2\.3/.test(bloque.titulo)?'2.3':/^2\.4/.test(bloque.titulo)?'2.4':'GENERAL';
-  var res=[]; (actActual.preguntas||[]).forEach(function(p,ix){ if(temaDePregunta(p)===key || (key==='GENERAL' && temaDePregunta(p)==='GENERAL')) res.push({p:p, ix:ix}); });
-  if(!res.length && key!=='GENERAL'){ (actActual.preguntas||[]).forEach(function(p,ix){ if(temaDePregunta(p)==='GENERAL') res.push({p:p, ix:ix}); }); }
-  return res;
+  var candidatas=[]; (actActual.preguntas||[]).forEach(function(p,ix){ if(_usadas.indexOf(ix)>=0) return; if(temaDePregunta(p)===key) candidatas.push({p:p, ix:ix}); });
+  if(!candidatas.length){ (actActual.preguntas||[]).forEach(function(p,ix){ if(_usadas.indexOf(ix)>=0) return; if(temaDePregunta(p)==='GENERAL') candidatas.push({p:p, ix:ix}); }); }
+  if(!candidatas.length){ (actActual.preguntas||[]).forEach(function(p,ix){ if(_usadas.indexOf(ix)>=0) return; candidatas.push({p:p, ix:ix}); }); }
+  candidatas = mezclar(candidatas).slice(0,2);
+  candidatas.forEach(function(c){ _usadas.push(c.ix); });
+  return candidatas;
 }
+function salirEstudiante(){ if(!confirm('¿Salir de esta lectura sin entregar? Tu avance en este intento no se guarda.')) return; clearInterval(timer); try{ speechSynthesis.cancel(); }catch(e){} document.getElementById('vistaLectura').style.display='none'; document.getElementById('vistaPreguntas').style.display='none'; document.getElementById('vistaResultado').style.display='none'; document.getElementById('vistaEntrada').style.display='block'; document.getElementById('idea').value=''; document.getElementById('duda').value=''; document.getElementById('conexion').value=''; respuestasSel={}; _usadas=[]; _colaPreg=[]; marcarPaso(1); window.scrollTo({top:0, behavior:'smooth'}); }
 function mezclar(arr){ var a=arr.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tmp=a[i]; a[i]=a[j]; a[j]=tmp; } return a; }
 function empezar(){ guardarNombreEst(); marcarPaso(2);
   var d=datosEst(), id=document.getElementById('selActividad').value;
@@ -294,7 +311,7 @@ function empezar(){ guardarNombreEst(); marcarPaso(2);
   }
   // Guardar qué fragmentos le tocaron para el Excel
   window._fragmentosTxt = fragmentosAsignados.map(function(b){ return b.titulo; }).join(' | ');
-  idxFrag=0; respuestasSel={}; parrafosDuda={}; tiempo=0;
+  idxFrag=0; respuestasSel={}; _usadas=[]; _colaPreg=[]; parrafosDuda={}; tiempo=0; document.getElementById('idea').value=''; document.getElementById('duda').value=''; document.getElementById('conexion').value='';
   localStorage.removeItem('tiempo_'+id);
   document.getElementById('vistaEntrada').style.display='none'; document.getElementById('vistaLectura').style.display='block';
   document.getElementById('tituloLectura').textContent = actActual.titulo;
@@ -307,7 +324,7 @@ function mostrarFragmento(){
   var cont=document.getElementById('lectura'); cont.innerHTML=''; parrafosDuda={}; if(!(b.texto||'').trim()){ cont.innerHTML='<p style="background:#fee2e2;padding:12px;border-radius:8px">⚠ Esta lectura llegó sin texto desde el Excel. Pida al docente que la vuelva a guardar.</p>'; return; }
   b.texto.split('\n').forEach(function(par,ix){ if(!par.trim()) return; var div=document.createElement('div'); div.className='parrafo'; div.textContent=par; div.onclick=function(){ parrafosDuda[idxFrag+'-'+ix]=!parrafosDuda[idxFrag+'-'+ix]; div.classList.toggle('duda', !!parrafosDuda[idxFrag+'-'+ix]); }; cont.appendChild(div); });
   var segFrag = 0; clearInterval(timer);
-  document.getElementById('btnPreguntas').disabled=true;
+  document.getElementById('btnPreguntas').disabled=true; document.getElementById('btnSiguienteFrag').style.display='none';
   document.getElementById('tiempoTxt').textContent='Tiempo en este fragmento: 0 s';
   timer = setInterval(function(){ segFrag++; tiempo++; document.getElementById('tiempoTxt').textContent='Tiempo en este fragmento: '+segFrag+' s (total: '+tiempo+' s)'; document.getElementById('barraFill').style.width=Math.min(100, segFrag/30*100)+'%'; if(segFrag>=30) document.getElementById('btnPreguntas').disabled=false; }, 1000);
 }
@@ -317,16 +334,36 @@ function mostrarPreguntasFrag(){ marcarPaso(3);
   document.getElementById('vistaLectura').style.display='none'; document.getElementById('vistaPreguntas').style.display='block';
   document.getElementById('tituloFragPreg').textContent = 'Fragmento '+(idxFrag+1)+' de '+fragmentosAsignados.length+': '+b.titulo;
   document.getElementById('cierreFinal').style.display='none';
+  document.getElementById('btnSiguienteFrag').style.display='none';
+  // Cola de este fragmento: preguntas NUEVAS, al azar, máximo 2
+  _colaPreg = preguntasDeBloque(b); _idxPreg = 0;
+  if(!_colaPreg.length){ document.getElementById('preguntas').innerHTML='<p class="mini">Este trozo no tiene preguntas nuevas. Tu idea y tu duda al final son lo que cuenta.</p>'; document.getElementById('btnSiguienteFrag').textContent = (idxFrag < fragmentosAsignados.length-1) ? '➡ Siguiente fragmento' : '➡ Ir al cierre (idea, duda, conexión)'; document.getElementById('btnSiguienteFrag').style.display='block'; return; }
+  mostrarUnaPregunta();
+}
+function mostrarUnaPregunta(){
+  var it=_colaPreg[_idxPreg]; var p=it.p, ix=it.ix;
+  // Opciones MEZCLADAS en cada vista: la correcta ya no queda siempre en el mismo lugar
+  // y no hay ninguna marca de cuál es. Sin respuestas preseleccionadas.
+  var opciones = (p.tipo==='opcion') ? mezclar(p.opciones.slice()) : ['Verdadero','Falso'];
+  // Guardar el orden mezclado para este render
+  it.opcionesMezcladas = opciones;
+  var div=document.getElementById('preguntas');
+  var h='<p class="mini" style="font-weight:700;color:#0f3b66">Pregunta '+(_idxPreg+1)+' de '+_colaPreg.length+' de este trozo</p>';
+  h+='<div class="preg"><b>'+p.texto+'</b>';
+  opciones.forEach(function(o,oi){ h+='<label class="op"><input type="radio" name="preguntaActual" onclick="responderActual('+ix+', '+oi+')"> '+o+'</label>'; });
+  h+='</div>';
+  h+='<button class="btn" id="btnPregSig" disabled onclick="siguientePregunta()">'+((_idxPreg < _colaPreg.length-1) ? 'Siguiente pregunta ➡' : 'Terminar preguntas de este trozo ✅')+'</button>';
+  h+='<p class="mini">Elige una opción para continuar. No puedes cambiarla después.</p>';
+  div.innerHTML=h;
+  document.getElementById('btnSiguienteFrag').style.display='none';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function responderActual(ix, oi){ var it=_colaPreg[_idxPreg]; respuestasSel[ix]=it.opcionesMezcladas[oi]; var b=document.getElementById('btnPregSig'); if(b) b.disabled=false; }
+function siguientePregunta(){
+  if(_idxPreg < _colaPreg.length-1){ _idxPreg++; mostrarUnaPregunta(); return; }
   document.getElementById('btnSiguienteFrag').textContent = (idxFrag < fragmentosAsignados.length-1) ? '➡ Siguiente fragmento' : '➡ Ir al cierre (idea, duda, conexión)';
-  var div=document.getElementById('preguntas'); div.innerHTML='';
-  var items = preguntasDeBloque(b);
-  if(!items.length) div.innerHTML='<p class="mini">Este trozo no tiene preguntas de opción múltiple. Tu idea y tu duda al final son lo que cuenta.</p>';
-  items.forEach(function(it){
-    var p=it.p, ix=it.ix; var h='<div class="preg"><b>'+p.texto+'</b>';
-    if(p.tipo==='opcion'){ p.opciones.forEach(function(o){ var sel = respuestasSel[ix]===o ? 'checked' : ''; h+='<label class="op"><input type="radio" name="pf'+ix+'" '+sel+' onclick="respuestasSel['+ix+']=\''+o.replace(/'/g,'')+'\'"> '+o+'</label>'; }); }
-    if(p.tipo==='vf'){ ['Verdadero','Falso'].forEach(function(o){ var sel2 = respuestasSel[ix]===o ? 'checked' : ''; h+='<label class="op"><input type="radio" name="pf'+ix+'" '+sel2+' onclick="respuestasSel['+ix+']=\''+o+'\'"> '+o+'</label>'; }); }
-    h+='</div>'; div.innerHTML+=h;
-  });
+  document.getElementById('btnSiguienteFrag').style.display='block';
+  document.getElementById('preguntas').innerHTML='<p class="mini">✅ Terminaste las preguntas de este trozo. Sigue al siguiente fragmento.</p>';
 }
 function siguienteFragmento(){
   if(idxFrag < fragmentosAsignados.length-1){ idxFrag++; mostrarFragmento(); }
@@ -373,6 +410,30 @@ function crearActividad(){
 }
 function crearEjemplo(){ api('crearEjemplo',{}).then(function(){ alert('✅ Ejemplo creado: Unidad 2 - La comprensión lectora.'); cargar(); }); }
 function fmtFecha(f){ try{ return new Date(f).toLocaleString('es-HN'); }catch(e){ return f; } }
+
+function pintarLecturas(){
+  var divL=document.getElementById("listaLecturas"); if(!divL) return;
+  if(!actividades.length){ divL.innerHTML="<p class=\"mini\">Todavía no hay lecturas en el Excel.</p>"; return; }
+  var html = "";
+  actividades.forEach(function(a){
+    var oculta = String(a.activa||"SI").toUpperCase()==="NO";
+    var chip = oculta ? "<span class=\"chip\" style=\"background:#fee2e2;color:#991b1b\">OCULTA - sigue en el Excel</span>" : "<span class=\"chip\" style=\"background:#dcfce7;color:#166534\">Visible para estudiantes</span>";
+    var btn = oculta
+      ? "<button class=\"btnGris\" data-accion=\"restaurar\" data-id=\""+a.id+"\" style=\"background:#16a34a;padding:6px 10px;font-size:12px\">Restaurar (volver a mostrar)</button>"
+      : "<button class=\"btnGris\" data-accion=\"ocultar\" data-id=\""+a.id+"\" style=\"background:#f59e0b;padding:6px 10px;font-size:12px\">Ocultar de la vista</button>";
+    html += "<div class=\"resp\"><b>"+a.titulo+"</b> "+chip+"<br>"+a.clase+" · Sección: "+a.seccion+" · "+(a.preguntas||[]).length+" preguntas "+btn+"<div style=\"clear:both\"></div></div>";
+  });
+  divL.innerHTML = html;
+  divL.querySelectorAll("button[data-accion]").forEach(function(b){
+    b.onclick = function(){
+      var id = b.getAttribute("data-id");
+      var act = actividades.find(function(x){ return x.id===id; });
+      var titulo = act ? act.titulo : "";
+      if(b.getAttribute("data-accion")==="restaurar") restaurarActividad(id, titulo);
+      else eliminarActividad(id, titulo);
+    };
+  });
+}
 function cargarPanel(){
   var f1=document.getElementById('filtroAct'); var f2=document.getElementById('filtroAct2'); if(f1 && f2 && document.activeElement!==f2){ f2.value=f1.value; } if(f2 && document.activeElement===f2 && f1){ f1.value=f2.value; } var filtro=(f1?f1.value:''); window._filtroAct=filtro;
   Promise.all([api('getRespuestas',{idActividad:filtro}), api('getEntradas',{idActividad:filtro})]).then(function(res){
@@ -381,7 +442,7 @@ function cargarPanel(){
     var entregaron = [...new Set(rs.map(function(r){return r.estudiante;}).filter(Boolean))];
     var promTiempo = rs.length? Math.round(rs.reduce(function(s,r){return s+Number(r.tiempo||0);},0)/rs.length) : 0;
     var promNota = rs.length? Math.round(rs.reduce(function(s,r){return s+Number(r.nota||0);},0)/rs.length*10)/10 : 0;
-    var divL=document.getElementById('listaLecturas'); if(divL){ divL.innerHTML = actividades.map(function(a){ return '<div class="resp"><b>'+a.titulo+'</b><br>'+a.clase+' · Sección: '+a.seccion+' · '+(a.preguntas||[]).length+' preguntas <button class="btnGris" style="float:right;background:#dc2626;padding:6px 10px;font-size:12px" onclick="eliminarActividad(\''+a.id+'\',\''+a.titulo.replace(/'/g,'')+'\')">🗑 Eliminar lectura</button><div style="clear:both"></div></div>'; }).join('') || '<p class="mini">Todavía no hay lecturas. Ve a 📚 Crear lectura.</p>'; }
+    pintarLecturas();
     document.getElementById('kpis').innerHTML = '<span class="kpi">🚪 Entraron: '+entraron.length+'</span><span class="kpi">✅ Entregaron: '+entregaron.length+'</span><span class="kpi">⏱ Tiempo promedio: '+promTiempo+' s</span><span class="kpi">📊 Nota promedio: '+promNota+' / 10</span>';
     var divT=document.getElementById('vistaTodo'); if(divT){ divT.innerHTML = '<h4>👥 Secciones ('+seccionesCreadas.length+')</h4>' + seccionesCreadas.map(function(s){return '<div class="mini">• '+s.clase+' — <b>'+s.seccion+'</b></div>';}).join('') + '<h4>📖 Lecturas ('+actividades.length+')</h4>' + actividades.map(function(a){return '<div class="mini">• '+a.clase+' · '+a.titulo+' — Sección: '+a.seccion+' · '+(a.preguntas||[]).length+' preguntas</div>';}).join('') + '<h4>🚪 Entradas ('+ents.length+')</h4>' + ents.map(function(e){return '<div class="mini">• '+fmtFecha(e.fecha)+' — <b>'+e.estudiante+'</b> — '+e.titulo+' — '+e.evento+' ('+e.tiempo+' s)</div>';}).join('') + '<h4>✅ Entregas ('+rs.length+')</h4>' + rs.map(function(r){return '<div class="mini">• <b>'+r.estudiante+'</b> — '+r.titulo+' — Nota: '+r.nota+' / 10 — ⏱ '+r.tiempo+' s</div>';}).join(''); }
     var divE=document.getElementById('listaEntradas'); divE.innerHTML = '<table><tr><th>Fecha y hora</th><th>Estudiante</th><th>Clase · Sección</th><th>Qué hizo</th><th>Tiempo</th></tr>' + ents.map(function(e){ return '<tr><td>'+fmtFecha(e.fecha)+'</td><td><b>'+e.estudiante+'</b></td><td>'+e.clase+' · '+e.seccion+'</td><td>'+e.evento+'</td><td>'+e.tiempo+' s</td></tr>'; }).join('') + '</table>';
