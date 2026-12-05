@@ -15,7 +15,12 @@ textarea{min-height:90px} button{border:none;border-radius:10px;padding:12px 18p
 .op{display:block;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin:5px 0;cursor:pointer}
 .op input{width:auto;margin-right:8px}
 #barraTiempo{background:#e2e8f0;height:10px;border-radius:99px;overflow:hidden} #barraTiempo div{height:10px;background:#15803d;width:0%}
-.mini{font-size:12px;color:#64748b} .resp{border-bottom:1px solid #eee;padding:10px 0} .resp b{color:#0f3b66}
+.mini{font-size:12px;color:#64748b}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabBtn{flex:1;padding:11px 8px;border-radius:10px;background:#e2e8f0;color:#334155;font-weight:700;font-size:14px}
+.tabBtn.active{background:#0f3b66;color:#fff}
+.tabPanel{display:none} .tabPanel.active{display:block}
+ .resp{border-bottom:1px solid #eee;padding:10px 0} .resp b{color:#0f3b66}
 .kpi{display:inline-block;background:#eff6ff;border-radius:10px;padding:10px 14px;margin:4px;font-weight:700}
 table{width:100%;border-collapse:collapse;font-size:13px} th,td{border:1px solid #e2e8f0;padding:7px;text-align:left} th{background:#f1f5f9}
 code{background:#f1f5f9;padding:2px 6px;border-radius:6px;font-size:12px}
@@ -40,16 +45,23 @@ code{background:#f1f5f9;padding:2px 6px;border-radius:6px;font-size:12px}
   <div id="barraTiempo"><div id="barraFill"></div></div>
   <p class="mini" id="tiempoTxt">Tiempo leyendo: 0 s</p>
   <div id="lectura"></div>
-  <button class="btn" id="btnPreguntas" disabled onclick="mostrarPreguntas()">📝 Ya leí, ir a las preguntas</button>
+  <button class="btn" id="btnPreguntas" disabled onclick="mostrarPreguntasFrag()">📝 Ya leí este fragmento, responder lo de este trozo</button>
 </div>
 
 <div class="card" id="vistaPreguntas" style="display:none">
-  <h3 style="margin-top:0">2. Demuestra que comprendiste</h3>
-  <label>🧠 En tus palabras, ¿cuál es la idea principal?</label><textarea id="idea" placeholder="Escribe la idea principal sin copiar el texto..."></textarea>
-  <label>❓ ¿Qué parte NO entendiste? (tu duda real)</label><textarea id="duda" placeholder="Escribe tu duda, aunque sea una sola frase..."></textarea>
-  <label>🔗 ¿Con qué de tu vida o de tu futuro como docente se conecta este tema?</label><textarea id="conexion" placeholder="Ejemplo, experiencia, caso..."></textarea>
+  <h3 style="margin-top:0">2. Demuestra que comprendiste este trozo</h3>
+  <p class="mini" id="tituloFragPreg" style="font-weight:700;color:#0f3b66"></p>
+  <p class="mini">Solo responde lo de <b>este</b> fragmento, no lo de toda la unidad.</p>
   <div id="preguntas"></div>
-  <button class="btn" onclick="enviar()">✅ Enviar mi lectura</button>
+  <button class="btn" id="btnSiguienteFrag" onclick="siguienteFragmento()">➡ Siguiente fragmento</button>
+  <div id="cierreFinal" style="display:none">
+    <hr>
+    <h3 style="margin-top:0">3. Cierre: tu idea, tu duda, tu conexión</h3>
+    <label>🧠 En tus palabras, ¿cuál es la idea principal de TUS fragmentos?</label><textarea id="idea" placeholder="Escribe la idea principal sin copiar el texto..."></textarea>
+    <label>❓ ¿Qué parte NO entendiste? (tu duda real)</label><textarea id="duda" placeholder="Escribe tu duda, aunque sea una sola frase..."></textarea>
+    <label>🔗 ¿Con qué de tu vida o de tu futuro como docente se conecta este tema?</label><textarea id="conexion" placeholder="Ejemplo, experiencia, caso..."></textarea>
+    <button class="btn" onclick="enviar()">✅ Enviar mi lectura</button>
+  </div>
   <p class="mini" id="msgEnvio"></p>
 </div>
 
@@ -57,8 +69,16 @@ code{background:#f1f5f9;padding:2px 6px;border-radius:6px;font-size:12px}
 
 <div class="card" id="vistaDocente" style="display:none">
   <h3 style="margin-top:0">🔒 Panel docente</h3>
-  <div id="loginDoc"><input type="password" id="clave" placeholder="Clave docente"><button class="btn" onclick="entrarDocente()">Entrar</button></div>
+  <div id="loginDoc"><p class="mini">🔒 La clave <b>no se guarda</b>. Cada vez que entres como docente, la escribes de nuevo.</p><input type="password" id="clave" placeholder="Clave docente (no se guarda, escríbela cada vez)" autocomplete="new-password" autocapitalize="off" autocorrect="off"><button class="btn" onclick="entrarDocente()">Entrar</button></div>
   <div id="panelDoc" style="display:none">
+    <div style="display:flex;gap:8px;margin-bottom:12px"><button class="btnGris" style="flex:1" onclick="salirDocente()">↩ Salir y ver como estudiante</button><button class="btnGris" style="flex:1;background:#dc2626" onclick="salirDocente()">🔒 Cerrar sesión docente</button></div>
+    <div class="tabs">
+      <button class="tabBtn active" id="tabBtn-crear" onclick="mostrarTabDocente('crear')">📚 Crear lectura</button>
+      <button class="tabBtn" id="tabBtn-verificar" onclick="mostrarTabDocente('verificar')">✅ Respuestas</button>
+      <button class="tabBtn" id="tabBtn-entradas" onclick="mostrarTabDocente('entradas')">🚪 Entradas</button>
+      <button class="tabBtn" id="tabBtn-resumen" onclick="mostrarTabDocente('resumen')">📊 Resumen</button>
+    </div>
+    <div id="tab-crear" class="tabPanel active">
     <h4>📚 Crear lectura nueva</h4>
     <label>Clase</label><input id="nClase" placeholder="Ej. Lectoescritura I">
     <label>Sección (o Todas)</label><input id="nSeccion" placeholder="Ej. D4-TEGUCIGALPA o Todas">
@@ -71,66 +91,131 @@ code{background:#f1f5f9;padding:2px 6px;border-radius:6px;font-size:12px}
     <p class="mini" id="msgPreguntas"></p>
     <button class="btn" onclick="crearActividad()">💾 Guardar lectura en el Excel</button>
     <button class="btnVerde" onclick="crearEjemplo()">✨ Crear ejemplo listo: Unidad 2 - La comprensión lectora</button>
-    <hr>
-    <h4>👀 Verificar: quién entró, cuánto estuvo, qué hizo</h4>
+    </div>
+    <div id="tab-verificar" class="tabPanel">
+    <h4>✅ Respuestas entregadas</h4>
     <label>Filtrar por lectura</label><select id="filtroAct" onchange="cargarPanel()"><option value="">Todas las lecturas</option></select>
     <button class="btnGris" onclick="cargarPanel()">🔄 Recargar</button>
-    <div id="kpis"></div>
-    <h4>🚪 Entradas (aunque no hayan terminado)</h4>
-    <div id="listaEntradas"></div>
-    <h4>✅ Respuestas entregadas</h4>
     <div id="listaRespuestas"></div>
+    </div>
+    <div id="tab-entradas" class="tabPanel">
+    <h4>🚪 Entradas (aunque no hayan terminado)</h4>
+    <label>Filtrar por lectura</label><select id="filtroAct2" onchange="cargarPanel()"><option value="">Todas las lecturas</option></select>
+    <button class="btnGris" onclick="cargarPanel()">🔄 Recargar</button>
+    <div id="listaEntradas"></div>
+    </div>
+    <div id="tab-resumen" class="tabPanel">
+    <h4>📊 Resumen rápido</h4>
+    <div id="kpis"></div>
+    <p class="mini">Entraron = abrieron la lectura. Entregaron = enviaron idea + duda + preguntas. Si alguien entró pero no entregó, búsquelo en la pestaña 🚪 Entradas.</p>
+    </div>
     <p class="mini">Todo queda también en el Excel en Drive, hojas <b>Actividades_Lectura</b>, <b>Entradas_Lectura</b> y <b>Respuestas_Lectura</b>.</p>
+
   </div>
 </div>
 </main>
 <script>
-var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxahcbijFi6wOOtOXVt0a-B0Ysgmlpl5zGw69WuTR94uQJiZVpu4ugJsaqfYL89k6m_HQ/exec";
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKiv_mBaU3V2VRyqsMdXSC3EoRZ0XLOuZpVbsvU5H0hTgVO5GY-lu34DxRQRIfSvSLeQ/exec";
 var actividades = [], actActual = null, tiempo = 0, timer = null, respuestasSel = {}, parrafosDuda = {};
 function api(action, extra){ return fetch(SCRIPT_URL, {method:'POST', body: JSON.stringify(Object.assign({action:action}, extra||{}))}).then(function(r){ return r.json(); }); }
-function cargar(){ api('getActividades').then(function(acts){ actividades = acts||[]; var clases=[...new Set(actividades.map(function(a){return a.clase||'Sin clase';}))]; var s=document.getElementById('selClase'); s.innerHTML = clases.length? '<option value="">-- Elige la clase --</option>' : '<option value="">Todavía no hay lecturas. El docente debe crear una.</option>'; clases.forEach(function(c){ s.innerHTML+='<option value="'+c+'">'+c+'</option>'; }); var f=document.getElementById('filtroAct'); if(f) { var act=f.value; f.innerHTML='<option value="">Todas las lecturas</option>'; actividades.forEach(function(a){ f.innerHTML+='<option value="'+a.id+'">'+a.clase+' · '+a.titulo+'</option>'; }); f.value=act; } }).catch(function(){ document.getElementById('msgEntrada').textContent='⚠ No se pudo conectar. Revisa la URL del Apps Script en GitHub.'; }); }
+function cargar(){ api('getActividades').then(function(acts){ actividades = acts||[]; var clases=[...new Set(actividades.map(function(a){return a.clase||'Sin clase';}))]; var s=document.getElementById('selClase'); s.innerHTML = clases.length? '<option value="">-- Elige la clase --</option>' : '<option value="">Todavía no hay lecturas. El docente debe crear una.</option>'; clases.forEach(function(c){ s.innerHTML+='<option value="'+c+'">'+c+'</option>'; }); var f=document.getElementById('filtroAct'); var f2b=document.getElementById('filtroAct2'); if(f2b){ var act2=f2b.value; f2b.innerHTML='<option value="">Todas las lecturas</option>'; actividades.forEach(function(a){ f2b.innerHTML+='<option value="'+a.id+'">'+a.clase+' · '+a.titulo+'</option>'; }); f2b.value=act2; } if(f) { var act=f.value; f.innerHTML='<option value="">Todas las lecturas</option>'; actividades.forEach(function(a){ f.innerHTML+='<option value="'+a.id+'">'+a.clase+' · '+a.titulo+'</option>'; }); f.value=act; } }).catch(function(){ document.getElementById('msgEntrada').textContent='⚠ No se pudo conectar. Revisa la URL del Apps Script en GitHub.'; }); }
 function filtrarSecciones(){ var clase=document.getElementById('selClase').value; var secs=[...new Set(actividades.filter(function(a){return a.clase===clase;}).map(function(a){return a.seccion||'Todas';}))]; var s=document.getElementById('selSeccion'); s.innerHTML='<option value="">-- Elige la sección --</option>'; secs.forEach(function(x){ s.innerHTML+='<option value="'+x+'">'+x+'</option>'; }); filtrarActividades(); }
 function filtrarActividades(){ var clase=document.getElementById('selClase').value, sec=document.getElementById('selSeccion').value; var acts=actividades.filter(function(a){return a.clase===clase && (a.seccion===sec || a.seccion==='Todas');}); var s=document.getElementById('selActividad'); s.innerHTML = acts.length? '<option value="">-- Elige la lectura --</option>' : '<option value="">No hay lecturas para esa sección.</option>'; acts.forEach(function(a){ s.innerHTML+='<option value="'+a.id+'">'+a.titulo+'</option>'; }); }
 function datosEst(){ return {seccion:document.getElementById('selSeccion').value, estudiante:document.getElementById('estudiante').value.trim()}; }
+var fragmentosAsignados=[], idxFrag=0, respuestasSel={}, parrafosDuda={};
+function bloquesDe(texto){
+  var lineas=(texto||'').split('\n'); var bloques=[]; var actual={titulo:'INICIO', texto:''};
+  var esTitulo=function(l){ return /^INTRODUCCI[OÓ]N/.test(l) || /^COMPETENCIAS/.test(l) || /^2\.\d /.test(l) || /^PARA CERRAR/.test(l); };
+  lineas.forEach(function(l){ if(esTitulo(l.trim())){ if(actual.texto.trim()) bloques.push(actual); actual={titulo:l.trim(), texto:l+'\n'}; } else actual.texto+=l+'\n'; });
+  if(actual.texto.trim()) bloques.push(actual);
+  // Quitar inicio/competencias del sorteo: quedan Intro, 2.1, 2.2, 2.3, 2.4, Cierre
+  return bloques.filter(function(b){ return !/^COMPETENCIAS/.test(b.titulo); });
+}
+function temaDePregunta(p){
+  var t=(p.texto+' '+(p.opciones||[]).join(' ')).toLowerCase();
+  if(/skinner|conduct|refuerzo|est.mulo|mam|pap/.test(t)) return '2.1';
+  if(/chomsky|innat|dal|gram.tica universal|dispositivo/.test(t)) return '2.2';
+  if(/piaget|cognitiv|etapa|egoc.ntric|esquema/.test(t)) return '2.3';
+  if(/vygotsky|vygotski|zdp|andamiaje|formato|interaccion/.test(t)) return '2.4';
+  return 'GENERAL';
+}
+function preguntasDeBloque(bloque){
+  var key = /^2\.1/.test(bloque.titulo)?'2.1':/^2\.2/.test(bloque.titulo)?'2.2':/^2\.3/.test(bloque.titulo)?'2.3':/^2\.4/.test(bloque.titulo)?'2.4':'GENERAL';
+  var res=[]; (actActual.preguntas||[]).forEach(function(p,ix){ if(temaDePregunta(p)===key || (key==='GENERAL' && temaDePregunta(p)==='GENERAL')) res.push({p:p, ix:ix}); });
+  if(!res.length && key!=='GENERAL'){ (actActual.preguntas||[]).forEach(function(p,ix){ if(temaDePregunta(p)==='GENERAL') res.push({p:p, ix:ix}); }); }
+  return res;
+}
+function mezclar(arr){ var a=arr.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tmp=a[i]; a[i]=a[j]; a[j]=tmp; } return a; }
 function empezar(){
   var d=datosEst(), id=document.getElementById('selActividad').value;
   if(!document.getElementById('selClase').value||!d.seccion||!d.estudiante||!id){ alert('Elige clase, sección, escribe tu nombre y elige la lectura.'); return; }
   actActual = actividades.find(function(a){ return a.id===id; }); if(!actActual) return;
   api('registrarEvento',{idActividad:id, clase:actActual.clase, titulo:actActual.titulo, seccion:d.seccion, estudiante:d.estudiante, evento:'Entró a leer', tiempoSeg:0});
+  var bloques = bloquesDe(actActual.texto);
+  // Intro + Cierre siempre, + 2 teorías al azar = 4 bloques en total, para que no sea toda la unidad
+  var teorias = bloques.filter(function(b){ return /^2\.\d/.test(b.titulo); });
+  var intro = bloques.find(function(b){ return /^INTRODUCCI/.test(b.titulo); });
+  var cierre = bloques.find(function(b){ return /^PARA CERRAR/.test(b.titulo); });
+  fragmentosAsignados = [];
+  if(intro) fragmentosAsignados.push(intro);
+  mezclar(teorias).slice(0,2).forEach(function(b){ fragmentosAsignados.push(b); });
+  if(cierre) fragmentosAsignados.push(cierre);
+  // Guardar qué fragmentos le tocaron para el Excel
+  window._fragmentosTxt = fragmentosAsignados.map(function(b){ return b.titulo; }).join(' | ');
+  idxFrag=0; respuestasSel={}; parrafosDuda={}; tiempo=0;
+  localStorage.removeItem('tiempo_'+id);
   document.getElementById('vistaEntrada').style.display='none'; document.getElementById('vistaLectura').style.display='block';
   document.getElementById('tituloLectura').textContent = actActual.titulo;
-  var cont=document.getElementById('lectura'); cont.innerHTML=''; parrafosDuda={};
-  (actActual.texto||'').split('\n').forEach(function(par,ix){ if(!par.trim()) return; var div=document.createElement('div'); div.className='parrafo'; div.textContent=par; div.onclick=function(){ parrafosDuda[ix]=!parrafosDuda[ix]; div.classList.toggle('duda', !!parrafosDuda[ix]); }; cont.appendChild(div); });
-  tiempo = Number(localStorage.getItem('tiempo_'+id)||0);
-  clearInterval(timer); timer = setInterval(function(){ tiempo++; localStorage.setItem('tiempo_'+id, tiempo); document.getElementById('tiempoTxt').textContent='Tiempo leyendo: '+tiempo+' s'; document.getElementById('barraFill').style.width=Math.min(100, tiempo/60*100)+'%'; if(tiempo>=60) document.getElementById('btnPreguntas').disabled=false; }, 1000);
-  document.getElementById('tiempoTxt').textContent='Tiempo leyendo: '+tiempo+' s';
+  mostrarFragmento();
 }
-function mostrarPreguntas(){
-  clearInterval(timer); var d=datosEst();
-  api('registrarEvento',{idActividad:actActual.id, clase:actActual.clase, titulo:actActual.titulo, seccion:d.seccion, estudiante:d.estudiante, evento:'Terminó la lectura, pasó a preguntas', tiempoSeg:tiempo});
+function mostrarFragmento(){
+  var b = fragmentosAsignados[idxFrag];
+  document.getElementById('vistaPreguntas').style.display='none'; document.getElementById('vistaLectura').style.display='block';
+  document.getElementById('progresoFrag').textContent = 'Fragmento '+(idxFrag+1)+' de '+fragmentosAsignados.length+': '+b.titulo;
+  var cont=document.getElementById('lectura'); cont.innerHTML=''; parrafosDuda={};
+  b.texto.split('\n').forEach(function(par,ix){ if(!par.trim()) return; var div=document.createElement('div'); div.className='parrafo'; div.textContent=par; div.onclick=function(){ parrafosDuda[idxFrag+'-'+ix]=!parrafosDuda[idxFrag+'-'+ix]; div.classList.toggle('duda', !!parrafosDuda[idxFrag+'-'+ix]); }; cont.appendChild(div); });
+  var segFrag = 0; clearInterval(timer);
+  document.getElementById('btnPreguntas').disabled=true;
+  document.getElementById('tiempoTxt').textContent='Tiempo en este fragmento: 0 s';
+  timer = setInterval(function(){ segFrag++; tiempo++; document.getElementById('tiempoTxt').textContent='Tiempo en este fragmento: '+segFrag+' s (total: '+tiempo+' s)'; document.getElementById('barraFill').style.width=Math.min(100, segFrag/30*100)+'%'; if(segFrag>=30) document.getElementById('btnPreguntas').disabled=false; }, 1000);
+}
+function mostrarPreguntasFrag(){
+  clearInterval(timer); var d=datosEst(); var b=fragmentosAsignados[idxFrag];
+  api('registrarEvento',{idActividad:actActual.id, clase:actActual.clase, titulo:actActual.titulo, seccion:d.seccion, estudiante:d.estudiante, evento:'Terminó fragmento: '+b.titulo, tiempoSeg:tiempo});
   document.getElementById('vistaLectura').style.display='none'; document.getElementById('vistaPreguntas').style.display='block';
-  var div=document.getElementById('preguntas'); div.innerHTML=''; respuestasSel={};
-  (actActual.preguntas||[]).forEach(function(p,ix){
-    var h='<div class="preg"><b>'+(ix+1)+'. '+p.texto+'</b>';
-    if(p.tipo==='opcion'){ p.opciones.forEach(function(o){ h+='<label class="op"><input type="radio" name="p'+ix+'" onclick="respuestasSel['+ix+']=\''+o.replace(/'/g,'')+'\'"> '+o+'</label>'; }); }
-    if(p.tipo==='vf'){ ['Verdadero','Falso'].forEach(function(o){ h+='<label class="op"><input type="radio" name="p'+ix+'" onclick="respuestasSel['+ix+']=\''+o+'\'"> '+o+'</label>'; }); }
+  document.getElementById('tituloFragPreg').textContent = 'Fragmento '+(idxFrag+1)+' de '+fragmentosAsignados.length+': '+b.titulo;
+  document.getElementById('cierreFinal').style.display='none';
+  document.getElementById('btnSiguienteFrag').textContent = (idxFrag < fragmentosAsignados.length-1) ? '➡ Siguiente fragmento' : '➡ Ir al cierre (idea, duda, conexión)';
+  var div=document.getElementById('preguntas'); div.innerHTML='';
+  var items = preguntasDeBloque(b);
+  if(!items.length) div.innerHTML='<p class="mini">Este trozo no tiene preguntas de opción múltiple. Tu idea y tu duda al final son lo que cuenta.</p>';
+  items.forEach(function(it){
+    var p=it.p, ix=it.ix; var h='<div class="preg"><b>'+p.texto+'</b>';
+    if(p.tipo==='opcion'){ p.opciones.forEach(function(o){ var sel = respuestasSel[ix]===o ? 'checked' : ''; h+='<label class="op"><input type="radio" name="pf'+ix+'" '+sel+' onclick="respuestasSel['+ix+']=\''+o.replace(/'/g,'')+'\'"> '+o+'</label>'; }); }
+    if(p.tipo==='vf'){ ['Verdadero','Falso'].forEach(function(o){ var sel2 = respuestasSel[ix]===o ? 'checked' : ''; h+='<label class="op"><input type="radio" name="pf'+ix+'" '+sel2+' onclick="respuestasSel['+ix+']=\''+o+'\'"> '+o+'</label>'; }); }
     h+='</div>'; div.innerHTML+=h;
   });
+}
+function siguienteFragmento(){
+  if(idxFrag < fragmentosAsignados.length-1){ idxFrag++; mostrarFragmento(); }
+  else { document.getElementById('preguntas').innerHTML='<p class="mini">✅ Ya terminaste tus fragmentos. Ahora cierra con tu idea, tu duda y tu conexión.</p>'; document.getElementById('cierreFinal').style.display='block'; document.getElementById('btnSiguienteFrag').style.display='none'; }
 }
 function enviar(){
   var idea=document.getElementById('idea').value.trim(), duda=document.getElementById('duda').value.trim(), conexion=document.getElementById('conexion').value.trim(), d=datosEst();
   if(!idea||!duda){ alert('Escribe la idea principal y tu duda. Eso es lo más importante.'); return; }
   var resp=[]; (actActual.preguntas||[]).forEach(function(p,ix){ resp.push(respuestasSel[ix]!==undefined?respuestasSel[ix]:''); });
-  var pars = Object.keys(parrafosDuda).filter(function(k){return parrafosDuda[k];}).map(function(k){ return 'Párrafo '+(Number(k)+1); }).join(', ');
+  var pars = window._fragmentosTxt || '';
   document.getElementById('msgEnvio').textContent='Enviando...';
   api('guardarRespuesta',{idActividad:actActual.id, seccion:d.seccion, estudiante:d.estudiante, tiempoLecturaSeg:tiempo, idea:idea, duda:duda, conexion:conexion, parrafosDuda:pars, respuestas:resp}).then(function(r){
     document.getElementById('vistaPreguntas').style.display='none'; document.getElementById('vistaResultado').style.display='block';
-    document.getElementById('txtResultado').innerHTML='Gracias, <b>'+d.estudiante+'</b>. Quedaste registrado.<br>⏱ Tiempo leyendo: <b>'+tiempo+' s</b><br>✅ Opción múltiple: <b>'+(r.aciertos||0)+' de '+(r.total||0)+'</b> — Nota: <b>'+(r.nota||0)+' / 10</b><br><br>El docente ya puede ver tu idea principal, tu duda y tu conexión en el Excel.';
+    document.getElementById('txtResultado').innerHTML='Gracias, <b>'+d.estudiante+'</b>. Quedaste registrado.<br>🧩 Tus fragmentos fueron: <b>'+pars+'</b><br>⏱ Tiempo total: <b>'+tiempo+' s</b><br>✅ Opción múltiple: <b>'+(r.aciertos||0)+' de '+(r.total||0)+'</b> — Nota: <b>'+(r.nota||0)+' / 10</b><br><br>En clase, comparte lo que te tocó: a otros compañeros les tocaron otros trozos.';
     localStorage.removeItem('tiempo_'+actActual.id);
   }).catch(function(){ document.getElementById('msgEnvio').textContent='❌ No se pudo enviar. Intenta de nuevo.'; });
 }
 function abrirDocente(){ document.getElementById('vistaEntrada').style.display='none'; document.getElementById('vistaDocente').style.display='block'; }
-function entrarDocente(){ api('checkPassword',{clave:document.getElementById('clave').value}).then(function(r){ if(r.ok){ document.getElementById('loginDoc').style.display='none'; document.getElementById('panelDoc').style.display='block'; cargarPanel(); } else alert('Clave incorrecta'); }); }
+function entrarDocente(){ var c=document.getElementById('clave').value; api('checkPassword',{clave:c}).then(function(r){ document.getElementById('clave').value=''; if(r.ok){ document.getElementById('loginDoc').style.display='none'; document.getElementById('panelDoc').style.display='block'; mostrarTabDocente('crear'); cargarPanel(); } else alert('Clave incorrecta'); }); }
+   function mostrarTabDocente(tab){ ['crear','verificar','entradas','resumen'].forEach(function(t){ var p=document.getElementById('tab-'+t); if(p) p.classList.toggle('active', t===tab); var b=document.getElementById('tabBtn-'+t); if(b) b.classList.toggle('active', t===tab); }); }
+   function salirDocente(){ document.getElementById('clave').value=''; document.getElementById('loginDoc').style.display='block'; document.getElementById('panelDoc').style.display='none'; document.getElementById('vistaDocente').style.display='none'; document.getElementById('vistaEntrada').style.display='block'; document.getElementById('vistaLectura').style.display='none'; document.getElementById('vistaPreguntas').style.display='none'; document.getElementById('vistaResultado').style.display='none'; cargar(); }
 // --- Pegar preguntas en bloque ---
 function parsearPreguntas(texto){
   var bloques = texto.split(/\n\s*\n/); var out=[];
@@ -156,7 +241,7 @@ function crearActividad(){
 function crearEjemplo(){ api('crearEjemplo',{}).then(function(){ alert('✅ Ejemplo creado: Unidad 2 - La comprensión lectora.'); cargar(); }); }
 function fmtFecha(f){ try{ return new Date(f).toLocaleString('es-HN'); }catch(e){ return f; } }
 function cargarPanel(){
-  var filtro=document.getElementById('filtroAct').value;
+  var f1=document.getElementById('filtroAct'); var f2=document.getElementById('filtroAct2'); if(f1 && f2 && document.activeElement!==f2){ f2.value=f1.value; } if(f2 && document.activeElement===f2 && f1){ f1.value=f2.value; } var filtro=(f1?f1.value:'');
   Promise.all([api('getRespuestas',{idActividad:filtro}), api('getEntradas',{idActividad:filtro})]).then(function(res){
     var rs=res[0]||[], ents=res[1]||[];
     var entraron = [...new Set(ents.map(function(e){return e.estudiante;}).filter(Boolean))];
