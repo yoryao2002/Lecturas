@@ -173,7 +173,7 @@ code{background:#f1f5f9;padding:2px 6px;border-radius:6px;font-size:12px}
 </div>
 </main>
 <script>
-var SCRIPT_URL = "https://script.google.com/macros/s/AKfycby4MUBKvfcIDS9FjLK81-IJuAVHrDVeb2ixssOsOPNY6yBJeBLwA1L6yEpyac0dmQDCgQ/exec";
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwJ-2keYQEl-tiYs4GK0eoq8v8fipboMXjidc_croqc_sNlgljIPZlsywBWS9374XwHHg/exec";
 var actividades = [], actActual = null, tiempo = 0, timer = null, respuestasSel = {}, parrafosDuda = {};
 function api(action, extra){ return fetch(SCRIPT_URL, {method:'POST', body: JSON.stringify(Object.assign({action:action}, extra||{}))}).then(function(r){ return r.json(); }); }
 var seccionesCreadas=[];
@@ -225,6 +225,21 @@ function empezar(){
   if(intro) fragmentosAsignados.push(intro);
   mezclar(teorias).slice(0,2).forEach(function(b){ fragmentosAsignados.push(b); });
   if(cierre) fragmentosAsignados.push(cierre);
+  // FALLBACK: si la lectura NO tiene títulos INTRODUCCIÓN / 2.1 / PARA CERRAR,
+  // no dejar la pantalla en blanco: partirla en 3 trozos iguales por párrafos.
+  // Así funciona con CUALQUIER lectura que ya esté en el Excel.
+  if(!fragmentosAsignados.length){
+    var pars = (actActual.texto||'').split('\n').map(function(x){return x.trim();}).filter(function(x){return x;});
+    if(pars.length){
+      var porTrozo = Math.max(1, Math.ceil(pars.length/3));
+      for(var ti=0; ti<3 && ti*porTrozo < pars.length; ti++){
+        var trozo = pars.slice(ti*porTrozo, (ti+1)*porTrozo);
+        fragmentosAsignados.push({titulo:'Parte '+(ti+1)+' de 3', texto:trozo.join('\n')});
+      }
+    } else {
+      fragmentosAsignados.push({titulo:'Lectura', texto:actActual.texto||''});
+    }
+  }
   // Guardar qué fragmentos le tocaron para el Excel
   window._fragmentosTxt = fragmentosAsignados.map(function(b){ return b.titulo; }).join(' | ');
   idxFrag=0; respuestasSel={}; parrafosDuda={}; tiempo=0;
@@ -234,7 +249,7 @@ function empezar(){
   mostrarFragmento();
 }
 function mostrarFragmento(){
-  var b = fragmentosAsignados[idxFrag];
+  var b = fragmentosAsignados[idxFrag]; if(!b){ document.getElementById('lectura').innerHTML='<p>⚠ Esta lectura no tiene texto en el Excel. Pida al docente que la revise.</p>'; return; }
   document.getElementById('vistaPreguntas').style.display='none'; document.getElementById('vistaLectura').style.display='block';
   document.getElementById('progresoFrag').textContent = 'Fragmento '+(idxFrag+1)+' de '+fragmentosAsignados.length+': '+b.titulo;
   var cont=document.getElementById('lectura'); cont.innerHTML=''; parrafosDuda={};
